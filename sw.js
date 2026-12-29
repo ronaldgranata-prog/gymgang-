@@ -1,5 +1,5 @@
 // guarda o app no aparelho para abrir sem internet
-const V='gymgang-ed18c65688',FILES=["./", "index.html", "manifest.webmanifest", "icone-c-180.png", "icone-c-192.png", "icone-c-512.png"];
+const V='gymgang-abced3fd4a',FILES=["./", "index.html", "manifest.webmanifest", "icone-d-180.png", "icone-d-192.png", "icone-d-512.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('gymgang-')&&n!=V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;const font=/fonts\.(googleapis|gstatic)\.com/.test(r.url);
