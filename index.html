@@ -156,7 +156,7 @@ button,a,label,input,select,summary{touch-action:manipulation;-webkit-tap-highli
 button:active:not(:disabled){opacity:.7}
 .mi.meu{display:flex;align-items:center;justify-content:center;background:var(--s2);border:1px solid var(--ln);border-radius:10px;color:var(--fg)}
 textarea[data-nv]{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--fg);background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;resize:vertical}
-#nvn{width:100%;box-sizing:border-box;margin-bottom:10px}.nvb{width:100%;margin-top:12px}.obs{white-space:pre-line;overflow-wrap:anywhere}.xt small,.mrow h2,.mrow b{overflow-wrap:anywhere}.xt{min-width:0}
+#nvn,#nvm{width:100%;box-sizing:border-box;margin-bottom:10px}.nvb{width:100%;margin-top:12px}.obs{white-space:pre-line;overflow-wrap:anywhere}.xt small,.mrow h2,.mrow b{overflow-wrap:anywhere}.xt{min-width:0}
 </style>
 <div id="app"></div><button id="bell" data-a="bell" aria-label="Notificações" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8zM10 20a2 2 0 0 0 4 0"/></svg><i id="bdot" hidden></i></button><nav id="nav" aria-label="Módulos"></nav><div id="rest" hidden role="status">Descanso <b>0:00</b> <button data-a="restx" style="margin-left:8px;padding:4px 10px">Pular</button></div><div id="net" hidden role="status"></div><div id="toast" hidden role="status"></div><script>
 // por 100 g: kcal, proteína, carbo, gordura, nome, medida (g por unidade, nome)
@@ -994,7 +994,7 @@ return bkHead('Adicionar exercícios')+exBrowser(true)+`<div class="cta"><button
 // ===== exercícios (lista com filtros)
 const recentEx=()=>{const r=[];Object.keys(S.days).sort().reverse().forEach(k=>Object.entries(S.days[k].lift||{}).forEach(([ex,l])=>{if(r.length<6&&EX[ex]&&!r.includes(ex)&&(l||[]).some(s=>s&&s[2]))r.push(ex)}));return r};
 const exRow=(e,pick)=>{const n=pick&&draft?draft.items.filter(o=>o.ex==e.id).length:0;
-return`<div class="xr"><button class="xm" data-a="exopen:${e.id}">${mIcon(X.m&&e.ms.includes(X.m)?X.m:e.m,52)}<span class="xt"><b>${esc(e.n)}</b><small>${esc(e.meu?(e.how||'Criado por você'):e.ms.map(m=>MUSN[m]).join(', '))}</small></span></button>${pick?`<button class="add ${n?'on':''}" data-a="pa:${e.id}" aria-label="${n?'Remover':'Adicionar'} ${esc(e.n)}">${n?'✓':'＋'}</button>`:''}</div>`};
+return`<div class="xr"><button class="xm" data-a="exopen:${e.id}">${mIcon(X.m&&e.ms.includes(X.m)?X.m:e.m,52)}<span class="xt"><b>${esc(e.n)}</b><small>${esc(e.meu?([MUSN[e.m],e.how].filter(Boolean).join(' · ')||'Criado por você'):e.ms.map(m=>MUSN[m]).join(', '))}</small></span></button>${pick?`<button class="add ${n?'on':''}" data-a="pa:${e.id}" aria-label="${n?'Remover':'Adicionar'} ${esc(e.n)}">${n?'✓':'＋'}</button>`:''}</div>`};
 const stRow=(s,pick)=>{const on=pick&&draft&&(draft.st||[]).includes(s.id),open=X.so==s.id;
 return`<div class="xr c1"><div class="xr2"><button class="xm" data-a="xso:${s.id}">${mIcon(X.m||stMus(s)[0],52)}<span class="xt"><b>${esc(s.n)}</b><small>${s.s<=5?s.s+' × '+s.r+' repetições':s.s+' s × '+s.r}</small></span></button>${pick?`<button class="add ${on?'on':''}" data-a="pst:${s.id}" aria-label="${on?'Remover':'Adicionar'} ${esc(s.n)}">${on?'✓':'＋'}</button>`:''}</div>${open?`<p class="how">${esc(s.how)}</p>`:''}</div>`};
 function exBrowser(pick){const q=norm(X.q),any=X.m||X.e||X.st||q;let body;
@@ -1123,20 +1123,21 @@ let NV=null;
 EQPN.meus='Criados por você';EORD.unshift('meus');
 function syncMeus(){for(let i=EXT.length-1;i>=0;i--)if(EXT[i].meu)EXT.splice(i,1);
 Object.keys(EX).forEach(k=>{if(EX[k].meu)delete EX[k]});
-(S.core.meus||[]).forEach(m=>{const e={id:m.id,meu:1,x:m.x,n:m.n,g:'Meu exercício',sec:'—',eq:'Criado por você',how:m.o||'',pos:'',err:'',m:'meu',ms:[],e:'meus',sub:0};EX[m.id]=e;if(!m.x)EXT.push(e)})}
+(S.core.meus||[]).forEach(m=>{const e={id:m.id,meu:1,x:m.x,n:m.n,g:'Meu exercício',sec:'—',eq:'Criado por você',how:m.o||'',pos:'',err:'',m:MUSN[m.mu]?m.mu:'meu',ms:MUSN[m.mu]?[m.mu]:[],e:'meus',sub:0};EX[m.id]=e;if(!m.x)EXT.push(e)})}
 const meuIcon=s=>`<span class="mi meu" style="width:${Math.round(s*1.3)}px;height:${Math.round(s*.84)}px" aria-hidden="true"><svg width="${Math.round(s*.6)}" height="${Math.round(s*.6)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/></svg></span>`;
-const nvSheet=()=>NV?`<label for="nvn">Nome</label><input id="nvn" data-nv="n" maxlength="40" value="${esc(NV.n)}" placeholder="Ex.: Máquina de remada da minha academia"><label for="nvo">Observações (opcional)</label><textarea id="nvo" data-nv="o" maxlength="300" rows="4" placeholder="Ex.: banco na altura 3, pegada aberta">${esc(NV.o)}</textarea><button class="pri nvb" data-a="nvsave">${NV.id?'Salvar':'Criar exercício'}</button><p class="mut">Fica salvo só na sua conta.</p>`:'';
+const nvSheet=()=>NV?`<label for="nvn">Nome</label><input id="nvn" data-nv="n" maxlength="40" value="${esc(NV.n)}" placeholder="Ex.: Máquina de remada da minha academia"><label for="nvm">Músculo (opcional)</label><select id="nvm" data-nv="mu"><option value="">Nenhum</option>${MUS.map(([id,n])=>`<option value="${id}" ${NV.mu==id?'selected':''}>${n}</option>`).join('')}</select><label for="nvo">Observações (opcional)</label><textarea id="nvo" data-nv="o" maxlength="300" rows="4" placeholder="Ex.: banco na altura 3, pegada aberta">${esc(NV.o)}</textarea><button class="pri nvb" data-a="nvsave">${NV.id?'Salvar':'Criar exercício'}</button><p class="mut">Fica salvo só na sua conta.</p>`:'';
 function meuDetail(e){const l=logs(e.id).slice(-4).reverse(),fav=S.core.fav.includes(e.id);
-return`<div class="card"><div class="row"><div class="mrow">${meuIcon(56)}<h2>${esc(e.n)}</h2></div>${e.x?'':chip(fav,'fav:'+e.id,fav?'★ Favorito':'☆ Favoritar')}</div><p><span class="tag">Meu exercício</span></p>
+return`<div class="card"><div class="row"><div class="mrow">${mIcon(e.m,56)}<h2>${esc(e.n)}</h2></div>${e.x?'':chip(fav,'fav:'+e.id,fav?'★ Favorito':'☆ Favoritar')}</div><p><span class="tag">Meu exercício</span></p>
+${e.ms.length?`<p><b>Músculo:</b> ${esc(MUSN[e.m])}</p>`:''}
 ${e.how?`<p><b>Observações:</b> <span class="obs">${esc(e.how)}</span></p>`:''}<p class="mut">Recorde de carga: ${prOf(e.id)?fmt(prOf(e.id),1)+' kg':'sem registro'}</p>${l.length?'<b>Histórico</b>'+l.map(([k,s])=>`<div class="row mut"><span>${k.slice(8)}/${k.slice(5,7)}</span><span>${s.filter(x=>x&&(x[0]||x[1])).map(x=>(x[0]||0)+'×'+(x[1]||0)).join(', ')}</span></div>`).join(''):''}
 <div class="wrap">${e.x?'':chip(0,'nvedit:'+e.id,'Editar')+chip(0,'nvdel:'+e.id,'Excluir')}${chip(0,'exclose','Fechar')}</div></div>`}
 function actMeu(a,x){
-if(a=='nvnew'){NV={id:null,n:X.q.trim().slice(0,40),o:''};exOpen=null;T.sh='novo';render();return}
-if(a=='nvedit'){const m=(S.core.meus||[]).find(m=>m.id==x);if(!m)return;NV={id:m.id,n:m.n,o:m.o||''};exOpen=null;T.sh='novo';render();return}
-if(a=='nvsave'){if(!NV)return;const n=NV.n.trim().slice(0,40),o=NV.o.trim().slice(0,300);if(!n)return toast('Dê um nome ao exercício.');
+if(a=='nvnew'){NV={id:null,n:X.q.trim().slice(0,40),o:'',mu:X.m||''};exOpen=null;T.sh='novo';render();return}
+if(a=='nvedit'){const m=(S.core.meus||[]).find(m=>m.id==x);if(!m)return;NV={id:m.id,n:m.n,o:m.o||'',mu:m.mu||''};exOpen=null;T.sh='novo';render();return}
+if(a=='nvsave'){if(!NV)return;const n=NV.n.trim().slice(0,40),o=NV.o.trim().slice(0,300),mu=MUSN[NV.mu]?NV.mu:'';if(!n)return toast('Dê um nome ao exercício.');
 const id=NV.id||'my_'+gid_(),novo=!NV.id;NV=null;T.sh=null;
 if(novo){X.q='';X.m='';X.e='';if(T.scr=='pick'&&draft)draft.items.push({ex:id,s:3,r:'8-12',d:90})}
-editCore(c=>{c.meus=c.meus||[];const i=c.meus.findIndex(m=>m.id==id);if(i<0)c.meus.push({id,n,o});else c.meus[i]={...c.meus[i],n,o}});
+editCore(c=>{c.meus=c.meus||[];const i=c.meus.findIndex(m=>m.id==id);if(i<0)c.meus.push({id,n,o,mu});else c.meus[i]={...c.meus[i],n,o,mu}});
 toast(novo?(T.scr=='pick'?'Criado e adicionado à ficha.':'Exercício criado.'):'Exercício salvo.');return}
 if(a=='nvdel'){if(!confirmed('nvdel'+x))return;exOpen=null;T.sh=null;
 if(draft)draft.items=draft.items.filter(o=>o.ex!=x);
@@ -1626,6 +1627,9 @@ Exercício criado.|Exercise created.|Ejercicio creado.
 Exercício salvo.|Exercise saved.|Ejercicio guardado.
 Exercício excluído.|Exercise deleted.|Ejercicio eliminado.
 Nome|Name|Nombre
+Músculo (opcional)|Muscle (optional)|Músculo (opcional)
+Músculo:|Muscle:|Músculo:
+Nenhum|None|Ninguno
 Criar ficha|Create workout|Crear rutina
 ＋ Criar ficha|＋ Create workout|＋ Crear rutina
 Editar|Edit|Editar
